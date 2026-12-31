@@ -68,11 +68,11 @@ Lab_web_PHP/
 
 Setelah menjalankan `php artisan migrate --seed`, akun demo berikut siap digunakan:
 
-| Role | Nama | Email | Password | Hak Akses |
-| :--- | :--- | :--- | :--- | :--- |
-| **`creator`** | FlipPlay Creator | `creator@flipplay.test` | `creator123` | Katalog publik, koleksi pribadi, **akses penuh Creator Studio** (tambah, ubah, hapus konten, upload thumbnail) |
-| **`user`** | Rina Pratama | `rina@flipplay.test` | `password123` | Katalog publik & koleksi pribadi (menu Creator Studio disembunyikan, akses ditolak 403/route guard) |
-| **`user`** | Budi Santoso | `budi@flipplay.test` | `password123` | Katalog publik & koleksi pribadi |
+| Role          | Nama             | Email                   | Password      | Hak Akses                                                                                                      |
+| :------------ | :--------------- | :---------------------- | :------------ | :------------------------------------------------------------------------------------------------------------- |
+| **`creator`** | FlipPlay Creator | `creator@flipplay.test` | `creator123`  | Katalog publik, koleksi pribadi, **akses penuh Creator Studio** (tambah, ubah, hapus konten, upload thumbnail) |
+| **`user`**    | Rina Pratama     | `rina@flipplay.test`    | `password123` | Katalog publik & koleksi pribadi (menu Creator Studio disembunyikan, akses ditolak 403/route guard)            |
+| **`user`**    | Budi Santoso     | `budi@flipplay.test`    | `password123` | Katalog publik & koleksi pribadi                                                                               |
 
 > Catatan: Pendaftaran baru melalui halaman `register.html` (`POST /api/auth/register`) selalu otomatis menetapkan role `user` di sisi backend.
 
@@ -111,12 +111,14 @@ Setelah menjalankan `php artisan migrate --seed`, akun demo berikut siap digunak
    php artisan config:clear
    ```
 9. Jalankan server backend Laravel:
+
    ```bash
    php artisan serve
    ```
+
    Backend akan berjalan di `http://127.0.0.1:8000` (API di `http://127.0.0.1:8000/api`).
 
-10. *(Opsional)* Jalankan automated feature tests untuk memverifikasi seluruh endpoint:
+10. _(Opsional)_ Jalankan automated feature tests untuk memverifikasi seluruh endpoint:
     ```bash
     php artisan test
     ```
@@ -128,7 +130,7 @@ Setelah menjalankan `php artisan migrate --seed`, akun demo berikut siap digunak
 1. Pastikan konfigurasi `API_BASE_URL` di `flipplay-frontend/js/env.js` sudah mengarah ke backend (salin dari `js/env.example.js` bila belum ada):
    ```js
    window.APP_CONFIG = {
-       API_BASE_URL: 'http://127.0.0.1:8000/api',
+     API_BASE_URL: "http://127.0.0.1:8000/api",
    };
    ```
 2. Jalankan folder `flipplay-frontend` menggunakan salah satu web server lokal berikut (jangan buka langsung dengan `file://` karena ES Modules & CORS membutuhkan origin HTTP):
@@ -155,26 +157,31 @@ Setelah menjalankan `php artisan migrate --seed`, akun demo berikut siap digunak
 ## Daftar Fitur & Cara Penggunaan
 
 ### 1. Autentikasi JWT (`register.html`, `login.html`, navbar)
+
 - **Registrasi Akun Baru**: Buka `register.html` → isi **Nama Lengkap**, **Username** (opsional), **Email**, **Password** (min. 6 karakter), dan **Paket Langganan** (`Free`/`Premium`) → klik **Daftar Akun**. Role akun baru otomatis ditetapkan sebagai `user` di backend.
 - **Login & Akun Demo Cepat**: Buka `login.html` → masukkan email & password (atau klik salah satu tombol akun demo `user`/`creator`) → klik **Masuk**. Token JWT dan informasi role disimpan oleh frontend untuk mengakses endpoint terproteksi.
 - **Cek Sesi Aktif**: Setelah login, klik tombol **Cek Sesi** di navbar `index.html` untuk memverifikasi token JWT melalui `GET /api/auth/me`.
 - **Logout**: Klik tombol **Logout** di navbar untuk membatalkan token JWT di backend (`POST /api/auth/logout`) dan menghapus sesi lokal.
 
 ### 2. Katalog Publik, Pencarian & Filter (`index.html`)
+
 - Dapat diakses langsung tanpa login.
 - Gunakan kolom **Cari Judul**, dropdown **Kategori** (`Anime`, `Drama`, `Manga`, `Light Novel`, `Film`, `Webtoon`), dan **Ketersediaan** (`Tersedia`/`Belum Tersedia`), lalu klik **Terapkan**.
 - Klik **Reset** untuk menghapus filter atau **Muat Ulang Katalog** untuk mengambil data terbaru dari API.
 
 ### 3. Detail Media (Modal Detail di `index.html`)
+
 - Klik tombol detail pada kartu media untuk membuka modal informasi lengkap: sinopsis, genre, tahun rilis, rating, cover/thumbnail, serta detail spesifik jenis layanan (`Streaming Video`: total episode, durasi, studio; `Digital Reading`: author, total chapter, penerbit).
 
 ### 4. Koleksi Pribadi Pengguna (`index.html` — wajib login)
+
 - Setelah login, menu **Koleksi Saya** dan bagian **Koleksi Pribadi Saya** akan tampil.
 - Tambahkan media dari katalog ke koleksi pribadi (`POST /api/users/{user}/collection`).
 - Lihat daftar koleksi pribadi di bagian **Koleksi Pribadi Saya** (`GET /api/users/{user}/collection`) dan klik **Refresh Koleksi** untuk memperbarui.
 - Hapus media dari koleksi pribadi melalui tombol hapus pada kartu koleksi (`DELETE /api/users/{user}/collection/{media}`).
 
 ### 5. Creator Studio & Upload Thumbnail (`creator-studio.html` — khusus role `creator`)
+
 - **Kontrol Akses (RBAC & Route Guard)**: Menu **Creator Studio** hanya tampil untuk akun ber-role `creator`. Akses langsung oleh role `user` atau tamu akan ditolak (route guard frontend & HTTP `403` dari middleware `role:creator`).
 - **Ringkasan & Filter**: Menampilkan statistik **Total Konten**, **Konten Tersedia**, dan **Memiliki Cover / Thumbnail**, dilengkapi pencarian judul dan checkbox **Hanya konten saya**.
 - **Tambah Konten Baru**: Isi formulir di panel kiri (field otomatis menyesuaikan pilihan **Jenis Layanan**: `Streaming Video` atau `Digital Reading`), opsional pilih file gambar cover (`jpg`, `jpeg`, `png`, `webp`, maks. 2 MB), lalu klik **Simpan Konten**. Error validasi backend (`422`) ditampilkan per field.
@@ -182,6 +189,7 @@ Setelah menjalankan `php artisan migrate --seed`, akun demo berikut siap digunak
 - **Hapus Konten**: Hapus media beserta file thumbnail-nya di disk `public` (`DELETE /api/creator-studio/media/{id}`).
 
 ### 6. Simulasi OOP PHP Dasar (`index.php` & `src/`)
+
 - Kode dasar OOP PHP (tahap awal praktikum) yang memodelkan entitas `Media`, `VideoMedia`, `ReadingMedia`, dan `User`. Dapat dijalankan terpisah dengan `php -S 127.0.0.1:8080` dari folder root.
 
 ---
@@ -190,48 +198,37 @@ Setelah menjalankan `php artisan migrate --seed`, akun demo berikut siap digunak
 
 Dokumentasi lengkap beserta contoh payload & respons tersedia di [`API.md`](./API.md).
 
-| Method | Endpoint | Auth | Role | Deskripsi |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Tidak | Publik | Mendaftarkan akun pengguna baru (role otomatis `user`) |
-| `POST` | `/api/auth/login` | Tidak | Publik | Verifikasi kredensial & mengembalikan token JWT + data user |
-| `GET` | `/api/auth/me` | Ya (Bearer) | `user`, `creator` | Mengambil profil pengguna yang sedang terautentikasi |
-| `POST` | `/api/auth/logout` | Ya (Bearer) | `user`, `creator` | Mengakhiri sesi & memasukkan token JWT ke blacklist |
-| `GET` | `/api/media` | Tidak | Publik | Menampilkan katalog media FlipPlay (filter `title`, `category`, `available`) |
-| `GET` | `/api/media/{id}` | Tidak | Publik | Menampilkan detail satu media beserta `thumbnail_url` & relasi |
-| `POST` | `/api/media` | Ya (Bearer) | `creator` | Menambah media ke katalog (mendukung upload `thumbnail` via `FormData`) |
-| `PATCH` | `/api/media/{id}` | Ya (Bearer) | `creator` | Memperbarui data media (mendukung `_method=PATCH` + upload `thumbnail`) |
-| `DELETE` | `/api/media/{id}` | Ya (Bearer) | `creator` | Menghapus media beserta file thumbnail di storage |
-| `GET` | `/api/users` | Ya (Bearer) | `user`, `creator` | Menampilkan daftar pengguna beserta jumlah koleksinya |
-| `GET` | `/api/users/{user}/collection` | Ya (Bearer) | `user`, `creator` | Menampilkan koleksi media pribadi milik pengguna |
-| `POST` | `/api/users/{user}/collection` | Ya (Bearer) | `user`, `creator` | Menambahkan media ke koleksi pribadi pengguna |
-| `DELETE` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | `user`, `creator` | Menghapus media dari koleksi pribadi pengguna |
-| `GET` | `/api/creator-studio/media` | Ya (Bearer) | `creator` | Menampilkan daftar konten Creator Studio (filter `mine`, `title`, `category`) |
-| `POST` | `/api/creator-studio/media` | Ya (Bearer) | `creator` | Membuat konten baru di Creator Studio (+ upload `thumbnail` via `FormData`) |
-| `GET` | `/api/creator-studio/media/{id}` | Ya (Bearer) | `creator` | Menampilkan detail satu konten Creator Studio |
-| `PATCH` | `/api/creator-studio/media/{id}` | Ya (Bearer) | `creator` | Memperbarui konten Creator Studio (mendukung `POST` + `_method=PATCH` + file) |
-| `POST` | `/api/creator-studio/media/{id}/thumbnail` | Ya (Bearer) | `creator` | Mengunggah atau mengganti thumbnail konten ke disk `public` |
-| `DELETE` | `/api/creator-studio/media/{id}` | Ya (Bearer) | `creator` | Menghapus konten dari Creator Studio beserta file thumbnail-nya |
+| Method   | Endpoint                                   | Auth        | Role              | Deskripsi                                                                     |
+| :------- | :----------------------------------------- | :---------- | :---------------- | :---------------------------------------------------------------------------- |
+| `POST`   | `/api/auth/register`                       | Tidak       | Publik            | Mendaftarkan akun pengguna baru (role otomatis `user`)                        |
+| `POST`   | `/api/auth/login`                          | Tidak       | Publik            | Verifikasi kredensial & mengembalikan token JWT + data user                   |
+| `GET`    | `/api/auth/me`                             | Ya (Bearer) | `user`, `creator` | Mengambil profil pengguna yang sedang terautentikasi                          |
+| `POST`   | `/api/auth/logout`                         | Ya (Bearer) | `user`, `creator` | Mengakhiri sesi & memasukkan token JWT ke blacklist                           |
+| `GET`    | `/api/media`                               | Tidak       | Publik            | Menampilkan katalog media FlipPlay (filter `title`, `category`, `available`)  |
+| `GET`    | `/api/media/{id}`                          | Tidak       | Publik            | Menampilkan detail satu media beserta `thumbnail_url` & relasi                |
+| `POST`   | `/api/media`                               | Ya (Bearer) | `creator`         | Menambah media ke katalog (mendukung upload `thumbnail` via `FormData`)       |
+| `PATCH`  | `/api/media/{id}`                          | Ya (Bearer) | `creator`         | Memperbarui data media (mendukung `_method=PATCH` + upload `thumbnail`)       |
+| `DELETE` | `/api/media/{id}`                          | Ya (Bearer) | `creator`         | Menghapus media beserta file thumbnail di storage                             |
+| `GET`    | `/api/users`                               | Ya (Bearer) | `user`, `creator` | Menampilkan daftar pengguna beserta jumlah koleksinya                         |
+| `GET`    | `/api/users/{user}/collection`             | Ya (Bearer) | `user`, `creator` | Menampilkan koleksi media pribadi milik pengguna                              |
+| `POST`   | `/api/users/{user}/collection`             | Ya (Bearer) | `user`, `creator` | Menambahkan media ke koleksi pribadi pengguna                                 |
+| `DELETE` | `/api/users/{user}/collection/{media}`     | Ya (Bearer) | `user`, `creator` | Menghapus media dari koleksi pribadi pengguna                                 |
+| `GET`    | `/api/creator-studio/media`                | Ya (Bearer) | `creator`         | Menampilkan daftar konten Creator Studio (filter `mine`, `title`, `category`) |
+| `POST`   | `/api/creator-studio/media`                | Ya (Bearer) | `creator`         | Membuat konten baru di Creator Studio (+ upload `thumbnail` via `FormData`)   |
+| `GET`    | `/api/creator-studio/media/{id}`           | Ya (Bearer) | `creator`         | Menampilkan detail satu konten Creator Studio                                 |
+| `PATCH`  | `/api/creator-studio/media/{id}`           | Ya (Bearer) | `creator`         | Memperbarui konten Creator Studio (mendukung `POST` + `_method=PATCH` + file) |
+| `POST`   | `/api/creator-studio/media/{id}/thumbnail` | Ya (Bearer) | `creator`         | Mengunggah atau mengganti thumbnail konten ke disk `public`                   |
+| `DELETE` | `/api/creator-studio/media/{id}`           | Ya (Bearer) | `creator`         | Menghapus konten dari Creator Studio beserta file thumbnail-nya               |
 
 ---
 
 ## Postman Collection
 
 Koleksi Postman siap pakai tersedia di:
+
 - `flipplay-api/postman/FlipPlay_API.postman_collection.json`
 - File uji upload: `flipplay-api/postman/sample-thumbnail.png` (valid) dan `flipplay-api/postman/invalid-file.txt` (uji validasi 422).
 
 Impor file JSON tersebut ke Postman, pastikan variabel `base_url` bernilai `http://127.0.0.1:8000`, lalu jalankan request dari folder **1. Auth (JWT)** hingga **4. Creator Studio & File Upload**.
 
 ---
-
-## Deploy Readiness Checklist (Production)
-
-Sebelum men-deploy backend (misalnya Railway) dan frontend statis (misalnya Vercel):
-- [ ] Atur `APP_ENV=production` dan `APP_DEBUG=false` di environment server backend.
-- [ ] Generate ulang `APP_KEY` dan `JWT_SECRET` khusus untuk environment production.
-- [ ] Konfigurasi database production terpisah, lalu jalankan `php artisan migrate --force` dan `php artisan storage:link`.
-- [ ] Pasang Persistent Volume di `/app/storage/app/public` agar file thumbnail tidak hilang saat redeploy, dan atur `LOG_CHANNEL=stderr`.
-- [ ] Perbarui `API_BASE_URL` di `flipplay-frontend/js/env.js` agar mengarah ke domain backend production (`https://*.up.railway.app/api`).
-- [ ] Perbarui `CORS_ALLOWED_ORIGINS` di backend agar mencakup domain frontend production (`https://*.vercel.app`).
-- [ ] Pastikan file `.env` tidak pernah ikut ter-commit (sudah terdaftar di `.gitignore`).
-
