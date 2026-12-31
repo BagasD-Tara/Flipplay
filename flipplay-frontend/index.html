@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlipPlay — Katalog Streaming &amp; Digital Reading</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">FP</span>
+                <span>FlipPlay</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link active" data-nav-page="home">Katalog</a>
+                <a href="#collection-section" id="collection-menu" class="nav-link hidden">Koleksi Saya</a>
+                <a href="creator-studio.html" id="creator-studio-menu" class="nav-link nav-link-creator hidden" data-nav-page="studio">Creator Studio</a>
+            </nav>
+
+            <div id="nav-guest-actions" class="nav-actions">
+                <a href="login.html" class="btn btn-secondary btn-sm">Masuk</a>
+                <a href="register.html" class="btn btn-primary btn-sm">Daftar</a>
+            </div>
+
+            <div id="nav-user-actions" class="nav-actions hidden">
+                <div class="user-chip">
+                    <span id="nav-user-name">Pengguna</span>
+                    <span id="nav-user-role" class="role-pill role-user">USER</span>
+                </div>
+                <button type="button" id="check-session-btn" class="btn btn-secondary btn-sm" title="Verifikasi sesi aktif via GET /api/auth/me">Cek Sesi</button>
+                <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div>
+                <span class="hero-eyebrow">Streaming Video &amp; Digital Reading</span>
+                <h1>Katalog Konten FlipPlay</h1>
+                <p>Jelajahi koleksi anime, drama, manga, dan light novel langsung dari REST API Laravel FlipPlay.</p>
+            </div>
+            <div>
+                <button type="button" id="refresh-catalog-btn" class="btn btn-secondary">Muat Ulang Katalog</button>
+            </div>
+        </section>
+
+        <div id="home-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Filter & Search -->
+        <section class="panel" style="margin-bottom: 1.5rem;">
+            <form id="filter-form" class="filter-bar">
+                <div class="form-group">
+                    <label for="search-title" class="form-label">Cari Judul</label>
+                    <input type="text" id="search-title" name="title" class="form-input" placeholder="Ketik judul media, mis. Frieren atau Blue Lock...">
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-category" class="form-label">Kategori</label>
+                    <select id="filter-category" name="category" class="form-select">
+                        <option value="">Semua Kategori</option>
+                        <option value="Anime">Anime</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Manga">Manga</option>
+                        <option value="Light Novel">Light Novel</option>
+                        <option value="Film">Film</option>
+                        <option value="Webtoon">Webtoon</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-available" class="form-label">Ketersediaan</label>
+                    <select id="filter-available" name="available" class="form-select">
+                        <option value="">Semua Status</option>
+                        <option value="true">Tersedia</option>
+                        <option value="false">Belum Tersedia</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="flex-direction: row; gap: 0.5rem;">
+                    <button type="submit" id="filter-submit-btn" class="btn btn-primary">Terapkan</button>
+                    <button type="button" id="filter-reset-btn" class="btn btn-outline">Reset</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span id="catalog-status">Memuat katalog FlipPlay...</span>
+            <span id="catalog-count"></span>
+        </div>
+
+        <!-- Catalog Container -->
+        <section id="media-grid" class="media-grid" aria-live="polite"></section>
+
+        <!-- Koleksi Pribadi Pengguna (hanya tampil saat login) -->
+        <section id="collection-section" class="collection-section hidden">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Koleksi Pribadi Saya</h2>
+                        <p class="form-hint" style="margin: 0.2rem 0 0;">Data diambil dari endpoint terproteksi <code>GET /api/users/{id}/collection</code>.</p>
+                    </div>
+                    <button type="button" id="refresh-collection-btn" class="btn btn-secondary btn-sm">Refresh Koleksi</button>
+                </div>
+
+                <div id="collection-alert" class="alert hidden" role="alert"></div>
+                <div id="collection-status" class="status-bar"></div>
+                <div id="collection-grid" class="media-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Detail Media -->
+    <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="detail-modal-title">Detail Media</h2>
+                <button type="button" id="close-detail-modal" class="btn btn-outline btn-sm">Tutup</button>
+            </div>
+            <div id="detail-modal-body"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            FlipPlay Web App — Praktikum Pemrograman Web Modul 6 (Integrasi Frontend, Dokumentasi &amp; Deployment)
+        </div>
+    </footer>
+
+    <script src="js/env.js"></script>
+    <script type="module" src="js/home.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun — FlipPlay</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">FP</span>
+                <span>FlipPlay</span>
+            </a>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link" data-nav-page="home">Katalog</a>
+                <a href="creator-studio.html" id="creator-studio-menu" class="nav-link nav-link-creator hidden" data-nav-page="studio">Creator Studio</a>
+            </nav>
+            <div id="nav-guest-actions" class="nav-actions">
+                <a href="login.html" class="btn btn-secondary btn-sm">Masuk</a>
+                <a href="register.html" class="btn btn-primary btn-sm">Daftar</a>
+            </div>
+            <div id="nav-user-actions" class="nav-actions hidden">
+                <div class="user-chip">
+                    <span id="nav-user-name">Pengguna</span>
+                    <span id="nav-user-role" class="role-pill role-user">USER</span>
+                </div>
+                <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Buat Akun FlipPlay</h1>
+                <p>Akun baru secara otomatis mendapatkan role <strong>user</strong> dan dapat menyimpan koleksi media.</p>
+            </div>
+
+            <div id="register-alert" class="alert hidden" role="alert"></div>
+
+            <form id="register-form" class="auth-form" novalidate>
+                <div class="form-group">
+                    <label for="name" class="form-label">Nama Lengkap</label>
+                    <input type="text" id="name" name="name" class="form-input" placeholder="Contoh: Andi Wijaya" autocomplete="name">
+                    <span id="error-name" class="field-error hidden"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="username" class="form-label">Username <span class="form-hint">(opsional, huruf/angka/underscore)</span></label>
+                    <input type="text" id="username" name="username" class="form-input" placeholder="Contoh: andi_wijaya" autocomplete="username">
+                    <span id="error-username" class="field-error hidden"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="andi@flipplay.test" autocomplete="email">
+                    <span id="error-email" class="field-error hidden"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password <span class="form-hint">(minimal 6 karakter)</span></label>
+                    <input type="password" id="password" name="password" class="form-input" placeholder="Minimal 6 karakter" autocomplete="new-password">
+                    <span id="error-password" class="field-error hidden"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="subscription_plan" class="form-label">Paket Langganan</label>
+                    <select id="subscription_plan" name="subscription_plan" class="form-select">
+                        <option value="Free">Free</option>
+                        <option value="Premium">Premium</option>
+                    </select>
+                    <span id="error-subscription_plan" class="field-error hidden"></span>
+                </div>
+
+                <button type="submit" id="register-submit-btn" class="btn btn-primary btn-block">Daftar Akun</button>
+            </form>
+
+            <p class="auth-footer">
+                Sudah punya akun? <a href="login.html">Masuk di sini</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/env.js"></script>
+    <script type="module" src="js/register.js"></script>
+</body>
+</html>
+

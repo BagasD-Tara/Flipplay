@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio — FlipPlay</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">FP</span>
+                <span>FlipPlay</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link" data-nav-page="home">Katalog</a>
+                <a href="creator-studio.html" id="creator-studio-menu" class="nav-link nav-link-creator active hidden" data-nav-page="studio">Creator Studio</a>
+            </nav>
+
+            <div id="nav-guest-actions" class="nav-actions">
+                <a href="login.html" class="btn btn-secondary btn-sm">Masuk</a>
+                <a href="register.html" class="btn btn-primary btn-sm">Daftar</a>
+            </div>
+
+            <div id="nav-user-actions" class="nav-actions hidden">
+                <div class="user-chip">
+                    <span id="nav-user-name">Creator</span>
+                    <span id="nav-user-role" class="role-pill role-creator">CREATOR</span>
+                </div>
+                <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div>
+                <span class="hero-eyebrow">RBAC Protected Area • Role: Creator</span>
+                <h1>FlipPlay Creator Studio</h1>
+                <p>Kelola katalog konten FlipPlay (tambah, ubah, hapus, dan unggah thumbnail cover menggunakan <code>FormData</code>).</p>
+            </div>
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                <a href="index.html" class="btn btn-outline">Lihat Katalog Utama</a>
+                <button type="button" id="refresh-studio-btn" class="btn btn-secondary">Muat Ulang Data</button>
+            </div>
+        </section>
+
+        <div id="studio-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Ringkasan Statistik -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Konten di Katalog</div>
+                <div id="stat-total" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Konten Tersedia</div>
+                <div id="stat-available" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Memiliki Cover / Thumbnail</div>
+                <div id="stat-thumbnails" class="stat-value">0</div>
+            </div>
+        </section>
+
+        <div class="studio-layout">
+            <!-- Form Tambah / Edit Konten -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 id="form-heading">Tambah Konten Baru</h2>
+                    <button type="button" id="cancel-edit-btn" class="btn btn-outline btn-sm hidden">Batal Edit</button>
+                </div>
+
+                <div id="form-alert" class="alert hidden" role="alert"></div>
+
+                <form id="media-form" class="auth-form" enctype="multipart/form-data" novalidate>
+                    <input type="hidden" id="editing-media-id" value="">
+
+                    <div class="form-group">
+                        <label for="title" class="form-label">Judul Media *</label>
+                        <input type="text" id="title" name="title" class="form-input" placeholder="Contoh: Attack on Titan">
+                        <span id="error-title" class="field-error hidden"></span>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="media_type" class="form-label">Jenis Layanan *</label>
+                            <select id="media_type" name="media_type" class="form-select">
+                                <option value="Streaming Video">Streaming Video</option>
+                                <option value="Digital Reading">Digital Reading</option>
+                            </select>
+                            <span id="error-media_type" class="field-error hidden"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category" class="form-label">Kategori *</label>
+                            <input type="text" id="category" name="category" class="form-input" list="category-suggestions" placeholder="Anime / Drama / Manga">
+                            <datalist id="category-suggestions">
+                                <option value="Anime"></option>
+                                <option value="Drama"></option>
+                                <option value="Manga"></option>
+                                <option value="Light Novel"></option>
+                                <option value="Film"></option>
+                                <option value="Webtoon"></option>
+                            </datalist>
+                            <span id="error-category" class="field-error hidden"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="genre" class="form-label">Genre *</label>
+                        <input type="text" id="genre" name="genre" class="form-input" placeholder="Contoh: Action, Dark Fantasy">
+                        <span id="error-genre" class="field-error hidden"></span>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="release_year" class="form-label">Tahun Rilis *</label>
+                            <input type="number" id="release_year" name="release_year" class="form-input" placeholder="2024" min="1900" max="2100">
+                            <span id="error-release_year" class="field-error hidden"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rating" class="form-label">Rating (0 - 10) *</label>
+                            <input type="number" id="rating" name="rating" class="form-input" placeholder="8.9" step="0.1" min="0" max="10">
+                            <span id="error-rating" class="field-error hidden"></span>
+                        </div>
+                    </div>
+
+                    <!-- Field Khusus Streaming Video -->
+                    <div id="video-fields" class="auth-form" style="gap: 0.8rem;">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="total_episodes" class="form-label">Total Episode</label>
+                                <input type="number" id="total_episodes" name="total_episodes" class="form-input" placeholder="24" min="1">
+                                <span id="error-total_episodes" class="field-error hidden"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="duration_minutes" class="form-label">Durasi (Menit)</label>
+                                <input type="number" id="duration_minutes" name="duration_minutes" class="form-input" placeholder="24" min="1">
+                                <span id="error-duration_minutes" class="field-error hidden"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="studio" class="form-label">Studio Produksi</label>
+                            <input type="text" id="studio" name="studio" class="form-input" placeholder="Contoh: Madhouse / MAPPA">
+                            <span id="error-studio" class="field-error hidden"></span>
+                        </div>
+                    </div>
+
+                    <!-- Field Khusus Digital Reading -->
+                    <div id="reading-fields" class="auth-form hidden" style="gap: 0.8rem;">
+                        <div class="form-group">
+                            <label for="author" class="form-label">Penulis / Author</label>
+                            <input type="text" id="author" name="author" class="form-input" placeholder="Contoh: Tatsuki Fujimoto">
+                            <span id="error-author" class="field-error hidden"></span>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="total_chapters" class="form-label">Total Chapter</label>
+                                <input type="number" id="total_chapters" name="total_chapters" class="form-input" placeholder="120" min="1">
+                                <span id="error-total_chapters" class="field-error hidden"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="publisher" class="form-label">Penerbit</label>
+                                <input type="text" id="publisher" name="publisher" class="form-input" placeholder="Contoh: Shueisha">
+                                <span id="error-publisher" class="field-error hidden"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="synopsis" class="form-label">Sinopsis *</label>
+                        <textarea id="synopsis" name="synopsis" class="form-textarea" placeholder="Tuliskan ringkasan cerita media..."></textarea>
+                        <span id="error-synopsis" class="field-error hidden"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="thumbnail" class="form-label">Cover / Thumbnail <span class="form-hint">(jpg, jpeg, png, webp • maks. 2 MB)</span></label>
+                        <input type="file" id="thumbnail" name="thumbnail" class="form-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                        <span id="error-thumbnail" class="field-error hidden"></span>
+
+                        <div id="thumb-preview-box" class="thumb-preview-box hidden">
+                            <img id="thumb-preview-img" src="" alt="Preview Cover">
+                            <div style="min-width: 0;">
+                                <div id="thumb-preview-name" style="font-size: 0.82rem; font-weight: 600; word-break: break-all;"></div>
+                                <a id="thumb-preview-link" href="#" target="_blank" rel="noopener noreferrer" class="thumb-url-link hidden">Buka URL Cover Saat Ini ↗</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="available" name="available" checked>
+                            <span>Tersedia langsung untuk pengguna di katalog FlipPlay</span>
+                        </label>
+                        <span id="error-available" class="field-error hidden"></span>
+                    </div>
+
+                    <button type="submit" id="media-submit-btn" class="btn btn-primary btn-block">Simpan Konten</button>
+                </form>
+            </section>
+
+            <!-- Daftar Konten Creator Studio -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Daftar Konten Creator Studio</h2>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="studio-search" class="form-input" style="width: 210px; padding: 0.42rem 0.7rem;" placeholder="Cari judul...">
+                        <label class="checkbox-row" style="font-size: 0.82rem;">
+                            <input type="checkbox" id="studio-mine-only">
+                            <span>Hanya konten saya</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="status-bar">
+                    <span id="studio-list-status">Memuat daftar konten...</span>
+                    <span id="studio-list-count"></span>
+                </div>
+
+                <div id="studio-list" class="studio-list" aria-live="polite"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal Ganti Thumbnail Khusus -->
+    <div id="thumb-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="thumb-modal-title">
+        <div class="modal-card" style="width: min(460px, 100%);">
+            <div class="modal-header">
+                <h2 id="thumb-modal-title">Unggah Cover / Thumbnail</h2>
+                <button type="button" id="close-thumb-modal" class="btn btn-outline btn-sm">Tutup</button>
+            </div>
+
+            <div id="thumb-modal-alert" class="alert hidden" role="alert"></div>
+
+            <form id="thumb-upload-form" class="auth-form" enctype="multipart/form-data" novalidate>
+                <input type="hidden" id="thumb-media-id" value="">
+                <p id="thumb-modal-media-name" style="margin: 0; color: var(--text-soft); font-size: 0.92rem;"></p>
+
+                <div class="form-group">
+                    <label for="quick-thumbnail-input" class="form-label">Pilih File Gambar (jpg, jpeg, png, webp • maks. 2 MB)</label>
+                    <input type="file" id="quick-thumbnail-input" name="thumbnail" class="form-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <span id="error-thumbnail" class="field-error hidden"></span>
+                </div>
+
+                <button type="submit" id="thumb-upload-submit-btn" class="btn btn-primary btn-block">Unggah Thumbnail</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            FlipPlay Creator Studio — Terproteksi JWT &amp; RBAC Role <code>creator</code>
+        </div>
+    </footer>
+
+    <script src="js/env.js"></script>
+    <script type="module" src="js/creator-studio.js"></script>
+</body>
+</html>
+
